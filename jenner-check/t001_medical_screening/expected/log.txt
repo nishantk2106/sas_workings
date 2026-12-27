@@ -1,0 +1,206 @@
+1          options obs=100; /* cap input rows for the captured run */
+NOTE: Option OBS changed to 100.
+2
+3          /* Sample data standing in for Medical1-3.csv (PROC IMPORT of the three CSVs replaced by inline rows) */
+4          data work.medical1;
+5           input patient visit outcome;
+6           datalines;
+16         ;
+17         run;
+
+NOTE: The data set WORK.MEDICAL1 has 9 observations and 3 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+18         data work.medical2;
+19          length age $8;
+20          input patient age $;
+21          datalines;
+25         ;
+26         run;
+
+NOTE: The data set WORK.MEDICAL2 has 3 observations and 2 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+27         data work.medical3;
+28          input visitnum day;
+29          datalines;
+33         ;
+34         run;
+
+NOTE: The data set WORK.MEDICAL3 has 3 observations and 2 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+35         proc print data=work.medical1;
+36         run;
+
+NOTE: There were 9 observations read from the data set WORK.MEDICAL1.
+NOTE: PROCEDURE PRINT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+37         proc print data=work.medical2;
+38         run;
+
+NOTE: There were 3 observations read from the data set WORK.MEDICAL2.
+NOTE: PROCEDURE PRINT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+39         proc print data=work.medical3;
+40         run;
+
+NOTE: There were 3 observations read from the data set WORK.MEDICAL3.
+NOTE: PROCEDURE PRINT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+41
+42         PROC TRANSPOSE DATA=work.medical3 OUT=work.medical4(drop=_NAME_);
+43             BY visitnum;
+44             copy visitnum;
+45         RUN;
+NOTE: The data set WORK.MEDICAL4 has 3 observations and 3 variables.
+NOTE: PROCEDURE TRANSPOSE used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+46
+47         data work.medical4;
+48         	set work.medical4;
+49         	Day = COL1;
+50         	Visit = _n_;
+51         run;
+
+NOTE: There were 3 observations read from the data set WORK.MEDICAL4.
+NOTE: The data set WORK.MEDICAL4 has 3 observations and 4 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+52
+53         proc sql;
+54         create table work.medical as
+55         select medical1.patient,medical1.visit,outcome,medical2.age,medical4.Day
+56          from medical1,medical2,medical4 where medical1.patient=medical2.patient and
+57          medical4.visit=medical1.visit;
+NOTE: Table WORK.MEDICAL created, with 9 rows and 5 columns.
+58         Quit;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.04 seconds
+      cpu time            0.04 seconds
+      
+
+59
+60         proc print data=work.medical;
+61         run;
+
+NOTE: There were 9 observations read from the data set WORK.MEDICAL.
+NOTE: PROCEDURE PRINT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+62
+63         proc freq data=work.medical;
+64         tables patient visit outcome day age /nocum nopercent;
+65         run;
+NOTE: There were 9 observations read from the data set WORK.MEDICAL.
+NOTE: PROCEDURE FREQ used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+66
+67         data work.medical;
+68         set work.medical;
+69         if (outcome<0) or (outcome>27) then outcome=.;
+70         else outcome=outcome;
+71         if age>=50 and age<=59 then age=age;
+72         else age=.;
+73         run;
+NOTE: Character values have been converted to numeric values at the places given by: (Line):(Column).
+      71:4   71:16
+NOTE: Invalid numeric data, age='ERROR' , at line 71 column 4.
+NOTE: Invalid numeric data, age='ERROR' , at line 71 column 4.
+patient=2 visit=1 outcome=20 age=  Day=0 _ERROR_=1 _N_=2
+NOTE: Invalid numeric data, age='ERROR' , at line 71 column 4.
+NOTE: Invalid numeric data, age='ERROR' , at line 71 column 4.
+patient=2 visit=2 outcome=. age=  Day=7 _ERROR_=1 _N_=5
+NOTE: Invalid numeric data, age='ERROR' , at line 71 column 4.
+NOTE: Invalid numeric data, age='ERROR' , at line 71 column 4.
+patient=2 visit=3 outcome=15 age=  Day=14 _ERROR_=1 _N_=8
+NOTE: A missing value is less than every number, so comparisons were true for missing
+      values. To leave them out, write "not missing(x) and" before the comparison.
+      Each place is given by: (Number of times) at (Line):(Column).
+      3 at 71:19
+
+NOTE: There were 9 observations read from the data set WORK.MEDICAL.
+NOTE: The data set WORK.MEDICAL has 9 observations and 5 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+74
+75         proc print data=work.medical;
+76         run;
+
+NOTE: There were 9 observations read from the data set WORK.MEDICAL.
+NOTE: PROCEDURE PRINT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+77
+78         data work.medical;
+79         set work.medical;
+80          n_age=age*1;  /*converting the age in character to numeric */
+81         run;
+NOTE: Character values have been converted to numeric values at the places given by: (Line):(Column).
+      80:8
+NOTE: Missing values were generated as a result of performing an operation on missing values.
+      Each place is given by: (Number of times) at (Line):(Column).
+      3 at 80:11
+
+NOTE: There were 9 observations read from the data set WORK.MEDICAL.
+NOTE: The data set WORK.MEDICAL has 9 observations and 6 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+82         proc means data=work.medical mean;
+83          var n_age;
+84         run;
+NOTE: There were 9 observations read from the data set WORK.MEDICAL.
+NOTE: PROCEDURE MEANS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+85
+86         proc means data=work.medical mean;
+87         where visit in (1,6,12);
+88         var outcome;
+89         run;
+NOTE: There were 3 observations read from the data set WORK.MEDICAL.
+      WHERE visit in (1, 6, 12);
+NOTE: PROCEDURE MEANS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
